@@ -26,7 +26,7 @@ Classifying astronomical objects as GALAXY, QSO or STAR — [Kaggle Playground S
 - Added log(1 + redshift) as a new feature
 - LightGBM with `class_weight='balanced'`, evaluated with 5-fold StratifiedKFold
 - Tuned with Optuna, including L1/L2 regularisation (`reg_alpha`, `reg_lambda`)
-- Blended LightGBM with CatBoost, searching the weight on out-of-fold predictions
+- Tested blending LightGBM with CatBoost, searching the weight on out-of-fold predictions
 
 ## What worked / what didn't
 
@@ -37,16 +37,16 @@ Classifying astronomical objects as GALAXY, QSO or STAR — [Kaggle Playground S
 | Optuna, 25 trials | 0.9637 | 0.96560 |
 | Optuna, 50 trials, wider ranges | — | 0.96647 |
 | Optuna, 58 trials + L1/L2 | 0.9652 | 0.96663 |
-| + tuned CatBoost ensemble | 0.9650 | 0.96623 |
+| CatBoost blend (0.95 / 0.05) | 0.9650 | 0.96623 |
 | PyTorch neural network (not in this notebook) | — | 0.89691 |
 
-Added nothing: ratio features and clipping colour-index outliers. XGBoost scored lower on its own (0.9552 vs 0.9648, 3-fold), so I left it out of the final ensemble.
+Added nothing: ratio features, clipping colour-index outliers, and blending with CatBoost. XGBoost scored lower on its own (0.9552 vs 0.9648, 3-fold), so I left it out of the blend.
 
 ## Key takeaways
 
 - Tuning and features worked together: the engineered features added only 0.0007 CV to the default model, but 0.0076 to a tuned one (0.9561 to 0.9637)
 - The colour indices did the work: log redshift alone added nothing
-- Blending CatBoost with LightGBM gave no real gain: the best blend scored 0.9650, against 0.9652 for LightGBM alone
+- Blending did not help: the weight search chose 100% LightGBM, and the submitted 0.95 / 0.05 blend also scored lower on the public leaderboard (0.96623 vs 0.96663)
 - A minimal, untuned neural network scored 0.897, far below the tuned trees
 
 ## Files
