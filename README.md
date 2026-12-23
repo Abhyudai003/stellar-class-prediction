@@ -8,7 +8,7 @@ Classifying astronomical objects as GALAXY, QSO or STAR — [Kaggle Playground S
 |---|---|
 | Final rank | 950 / 2816 |
 | Best public score | 0.96663 |
-| Best CV | 0.9650 |
+| Best CV | 0.9652 |
 | Leader | 0.97289 |
 
 ## Dataset
@@ -26,7 +26,7 @@ Classifying astronomical objects as GALAXY, QSO or STAR — [Kaggle Playground S
 - Added log(1 + redshift) as a new feature
 - LightGBM with `class_weight='balanced'`, evaluated with 5-fold StratifiedKFold
 - Tuned with Optuna, including L1/L2 regularisation (`reg_alpha`, `reg_lambda`)
-- Tested CatBoost and XGBoost ensembles, searching blend weights on out-of-fold predictions
+- Blended LightGBM with CatBoost, searching the weight on out-of-fold predictions
 
 ## What worked / what didn't
 
@@ -36,21 +36,21 @@ Classifying astronomical objects as GALAXY, QSO or STAR — [Kaggle Playground S
 | + colour indices and log redshift | 0.9515 | 0.95209 |
 | Optuna, 25 trials | 0.9637 | 0.96560 |
 | Optuna, 50 trials, wider ranges | — | 0.96647 |
-| Optuna, 58 trials + L1/L2 | — | 0.96663 |
+| Optuna, 58 trials + L1/L2 | 0.9652 | 0.96663 |
 | + tuned CatBoost ensemble | 0.9650 | 0.96623 |
-| PyTorch neural network | — | 0.89691 |
+| PyTorch neural network (not in this notebook) | — | 0.89691 |
 
-Added nothing: ratio features, clipping colour-index outliers, and an XGBoost ensemble.
+Added nothing: ratio features and clipping colour-index outliers. XGBoost scored lower on its own (0.9552 vs 0.9648, 3-fold), so I left it out of the final ensemble.
 
 ## Key takeaways
 
-- Hyperparameter tuning was the biggest lever: +0.012 CV over the default model
-- Engineered features helped only slightly: +0.0007 CV
-- Ensembling other gradient boosters gave no real gain — LightGBM took 0.95 of the blend weight every time, as the models made correlated errors
-- A minimal, untuned neural network scored 0.897, far below tuned trees — consistent with tree models generally leading on tabular data
+- Tuning and features worked together: the engineered features added only 0.0007 CV to the default model, but 0.0076 to a tuned one (0.9561 to 0.9637)
+- The colour indices did the work: log redshift alone added nothing
+- Blending CatBoost with LightGBM gave no real gain: the best blend scored 0.9650, against 0.9652 for LightGBM alone
+- A minimal, untuned neural network scored 0.897, far below the tuned trees
 
 ## Files
 
-- Notebook.ipynb` — full pipeline
+- `stellar_class_prediction.ipynb` — full pipeline
 - `requirements.txt` — dependencies
 - Data: download from the competition page
